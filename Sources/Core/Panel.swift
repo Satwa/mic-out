@@ -22,7 +22,7 @@ public enum MenuBarState: Equatable, Sendable, CaseIterable {
   case idle, live, muted, needsAttention
 }
 
-/// Everything the panel shows.
+/// Everything the panel and the settings show.
 public struct PanelState: Equatable, Sendable {
   /// Past this, people hear themselves twice.
   private static let echo: TimeInterval = 0.04
@@ -33,12 +33,15 @@ public struct PanelState: Equatable, Sendable {
   public var playback: [Microphone.ID: PlaybackState]
   /// From 0 to 1, after the volume.
   public var levels: [Microphone.ID: Float]
+  public var opensAtLogin: Bool
 
   public init(
     access: MicrophoneAccess = .notAsked, mixer: Mixer = Mixer(),
-    playback: [Microphone.ID: PlaybackState] = [:], levels: [Microphone.ID: Float] = [:]
+    playback: [Microphone.ID: PlaybackState] = [:], levels: [Microphone.ID: Float] = [:],
+    opensAtLogin: Bool = false
   ) {
     (self.access, self.mixer, self.playback, self.levels) = (access, mixer, playback, levels)
+    self.opensAtLogin = opensAtLogin
   }
 
   public func warning(for channel: Channel) -> Warning? {
@@ -55,12 +58,13 @@ public struct PanelState: Equatable, Sendable {
     {
       return .mayHowl
     }
-    if case .playing(let delay) = state, delay > Self.echo {
-      return .late(milliseconds: Int((delay * 1000).rounded()))
-    }
+    // Before the delay: a Bluetooth output is always late, and this explains more of what is heard.
     let system = mixer.outputs.first { $0.id == mixer.systemOutput }
     if channel.microphone.kind == .bluetooth, [output.kind, system?.kind].contains(.bluetooth) {
       return .lowersBluetoothQuality
+    }
+    if case .playing(let delay) = state, delay > Self.echo {
+      return .late(milliseconds: Int((delay * 1000).rounded()))
     }
     return nil
   }
@@ -74,7 +78,7 @@ public struct PanelState: Equatable, Sendable {
   }
 }
 
-/// Everything the panel can ask for.
+/// Everything the panel and the settings can ask for.
 public enum PanelAction: Equatable, Sendable {
   case askForMicrophones
   case openPrivacySettings
@@ -83,5 +87,6 @@ public enum PanelAction: Equatable, Sendable {
   case setVolume(Microphone.ID, Double)
   case setOutput(Microphone.ID, OutputChoice)
   case openSettings
+  case setOpensAtLogin(Bool)
   case quit
 }
