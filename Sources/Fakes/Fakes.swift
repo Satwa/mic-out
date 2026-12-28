@@ -12,6 +12,9 @@ public final class FakePermission: MicrophonePermission {
 
   public var access: MicrophoneAccess { state.withLock { $0 } }
 
+  /// What the user picks in System Settings.
+  public func change(to access: MicrophoneAccess) { state.withLock { $0 = access } }
+
   public func ask() async -> MicrophoneAccess {
     state.withLock { access in
       if access == .notAsked { access = answer }
@@ -40,8 +43,12 @@ public final class FakePlayer: MicrophonePlayer {
   private let reportStates: AsyncStream<[Microphone.ID: PlaybackState]>.Continuation
   private let reportLevels: AsyncStream<[Microphone.ID: Float]>.Continuation
   private let requests = Mutex<[[Playback]]>([])
+  private let settled = Mutex<[[Playback]]>([])
+  private let isStuck: Bool
 
-  public init() {
+  /// A stuck one never settles.
+  public init(isStuck: Bool = false) {
+    self.isStuck = isStuck
     (states, reportStates) = AsyncStream.makeStream()
     (levels, reportLevels) = AsyncStream.makeStream()
   }
@@ -50,7 +57,14 @@ public final class FakePlayer: MicrophonePlayer {
   public var played: [[Playback]] { requests.withLock { $0 } }
 
   public func play(_ wanted: [Playback]) { requests.withLock { $0.append(wanted) } }
-  public func settle() async {}
+  /// What it had to play each time it was asked to settle.
+  public var settledOn: [[Playback]] { settled.withLock { $0 } }
+
+  public func settle() async {
+    settled.withLock { $0.append(played.last ?? []) }
+    while isStuck { try? await Task.sleep(for: .seconds(1)) }
+  }
+
   public func report(_ states: [Microphone.ID: PlaybackState]) { reportStates.yield(states) }
   public func report(_ levels: [Microphone.ID: Float]) { reportLevels.yield(levels) }
 }
