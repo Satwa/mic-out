@@ -11,7 +11,10 @@ final class FakeDeviceHardware: DeviceHardware {
     /// Nil for a device that throws.
     var devices: [DeviceFacts?] = []
     var defaultOutput: String?
-    var isListReadable = true
+    /// How many times in a row the list, then the default output, throw before they answer.
+    var listFailures = 0
+    var defaultOutputFailures = 0
+    var reads = 0
     var readsOnMainThread = 0
   }
 
@@ -42,14 +45,22 @@ final class FakeDeviceHardware: DeviceHardware {
   var devices: [AudioObjectID] {
     get throws {
       try state.withLock { state in
+        state.reads += 1
         if pthread_main_np() != 0 { state.readsOnMainThread += 1 }
-        guard state.isListReadable else { throw Unreadable() }
+        try Self.fail(&state.listFailures)
         return state.devices.indices.map { AudioObjectID($0) }
       }
     }
   }
 
-  var defaultOutput: String? { state.withLock { $0.defaultOutput } }
+  var defaultOutput: String? {
+    get throws {
+      try state.withLock { state in
+        try Self.fail(&state.defaultOutputFailures)
+        return state.defaultOutput
+      }
+    }
+  }
 
   func facts(of device: AudioObjectID) throws -> DeviceFacts {
     let facts = state.withLock { state in
@@ -57,6 +68,12 @@ final class FakeDeviceHardware: DeviceHardware {
     }
     guard let facts else { throw Unreadable() }
     return facts
+  }
+
+  private static func fail(_ failures: inout Int) throws {
+    guard failures > 0 else { return }
+    failures -= 1
+    throw Unreadable()
   }
 
   func watch(_ onChange: @escaping @Sendable () -> Void) -> AnyObject {
