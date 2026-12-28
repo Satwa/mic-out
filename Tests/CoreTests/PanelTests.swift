@@ -34,7 +34,8 @@ struct PanelTests {
 
   @Test func aBluetoothMicrophoneLowersTheQualityOfABluetoothOutput() {
     let airPods = Channel(.airPods, isOn: true)
-    #expect(warning(airPods, system: .airPods) == .lowersBluetoothQuality)
+    #expect(
+      warning(airPods, system: .airPods, state: .playing(delay: 0.17)) == .lowersBluetoothQuality)
     #expect(warning(airPods) == nil)
     let elsewhere = Channel(
       .airPods, isOn: true, output: .device(id: Output.headphones.id, name: "External Headphones"))

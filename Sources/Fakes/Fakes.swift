@@ -63,10 +63,21 @@ public final class FakeMemory: ChannelMemory {
   public var saved: [Channel] { state.withLock { $0 } }
 
   public func channels(for devices: Devices, current: [Channel]) -> [Channel] {
-    let known = current + saved.filter { old in !current.contains { $0.id == old.id } }
-    return devices.microphones.map { microphone in
-      known.first { $0.id == microphone.id } ?? Channel(microphone)
+    let saved = saved
+    let kept = current.map { channel in
+      var channel = channel
+      channel.isConnected = devices.microphones.contains { $0.id == channel.id }
+      return channel
     }
+    let new = devices.microphones.filter { microphone in
+      !current.contains { $0.id == microphone.id }
+    }
+    return kept
+      + new.map { microphone in
+        var channel = saved.first { $0.id == microphone.id } ?? Channel(microphone)
+        channel.isConnected = true
+        return channel
+      }
   }
 
   public func save(_ channels: [Channel]) { state.withLock { $0 = channels } }
