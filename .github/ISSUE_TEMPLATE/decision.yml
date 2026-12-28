@@ -1,0 +1,22 @@
+name: Decision
+description: A question only Satwa can answer
+title: '[decision] '
+labels: ['needs-human']
+body:
+  - type: input
+    attributes: { label: Question, description: One line. }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Options
+      description: 2–3 options, recommendation first and marked (recommended). For each, what changes.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: What is blocked
+      description: >-
+        Issues waiting on this answer (mark each one blocked by this issue: `gh board link <n> <this issue>`),
+        and what happens without an answer.
+    validations: { required: true }
+  - type: input
+    attributes: { label: Needed by, placeholder: 'a date, or "not urgent"' }

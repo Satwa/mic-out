@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mic Out proposal</title>
+<meta name="claude:search" content="Product proposal for Mic Out, a Mac menu bar app that plays microphones out loud, with a switch, a volume and an output for each and one kill switch. Has a working mock-up of the panel, app icon options, menu bar icon states, delay chart, agent build plan, and a form of six decisions whose answers can be copied. Safety yellow with a red stop button.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1917);--ink:light-dark(#1b1a16,#f3f1ea);--dim:light-dark(#5d5a50,#b5b1a4);--line:light-dark(#d9d6cc,#3d3b35);--soft:light-dark(#f4f2ea,#26241f);--red:#d9291c;--redtext:light-dark(#b81f14,#ff8a7d);--yel:#ffcb05;--panel:light-dark(#f7f7f7,#2b2b2d);--row:light-dark(#fff,#3a3a3d);--pink:light-dark(#1d1d1f,#f5f5f7);--pdim:light-dark(#5f5f64,#b4b4ba);--track:light-dark(#d4d4d8,#58585d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,64px)}h2{font-size:clamp(30px,4vw,42px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}a{color:inherit}ul{margin:0;padding-left:1.15em}li{margin:.3em 0}
+code{font:.88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid light-dark(#1b1a16,#fff);outline-offset:2px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto;display:grid;gap:26px}
+.soft{background:var(--soft)}
+.lead{color:var(--dim)}h2+.lead,h3+p{margin-top:8px}
+.scroll{overflow-x:auto}
+.note{font-size:15px;color:var(--dim)}
+/* hero: the page's first screen is the Mac's desktop */
+.desk{background:var(--yel);color:#1b1a16}
+.bar{display:flex;align-items:center;gap:18px;height:34px;padding:0 max(2vw,12px);background:#fff8dc;font:500 14px/1 -apple-system,system-ui,sans-serif;color:#1d1d1f;--cut:#fff8dc}
+.bar b{font-weight:700}.bar .sp{flex:1}
+#ico{border:0;background:none;height:34px;min-width:44px;display:grid;place-items:center;border-radius:6px;cursor:pointer;padding:0}
+#ico[aria-expanded=true]{background:#0002}
+#dot{width:9px;height:9px;border-radius:50%;background:#ff9500}
+.off{visibility:hidden}
+.g{width:26px;height:22px;display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:clamp(24px,5vw,80px);max-width:1180px;margin:auto;padding:clamp(28px,4vw,56px) 0}
+.desk .wrap{padding:0 max(5vw,16px)}
+.hero .txt{display:grid;gap:18px;align-content:start}
+.hero p{font-size:20px;line-height:1.4}
+.tldr{border-top:3px solid #1b1a16;padding-top:14px}
+.tldr h2{font-size:22px}
+.tldr ul{margin-top:8px}
+.try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.try button{min-height:44px;border:2px solid #1b1a16;background:none;border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
+.try button[aria-pressed=true]{background:#1b1a16;color:#fff}
+/* the app */
+.pan{background:var(--panel);color:var(--pink);border-radius:16px;padding:12px;font:14px/1.35 -apple-system,system-ui,sans-serif;display:grid;gap:10px;align-content:start;box-shadow:0 1px 0 #fff3 inset,0 14px 34px #0004}
+.pan .top{display:flex;justify-content:space-between;gap:10px;padding:2px 4px;font-weight:600}
+.pan .top span:last-child{font-weight:400;color:var(--pdim);text-align:right}
+.kill{border:0;border-radius:11px;background:var(--red);color:#fff;min-height:54px;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;width:100%}
+.kill small{font-weight:500;font-size:13px}
+.kill.is{background:var(--row);color:var(--pink);box-shadow:0 0 0 2px var(--red) inset}
+.mic{background:var(--row);border-radius:11px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center}
+.mic b{font-weight:600}
+.mic .s{color:var(--pdim);font-size:13px;grid-column:1}
+.mic .s.w{color:light-dark(#a33c00,#ffb27a)}
+.sw{appearance:none;width:42px;height:25px;border-radius:13px;background:var(--track);position:relative;margin:0;cursor:pointer;grid-row:1/3;grid-column:2}
+.sw::before{content:"";position:absolute;inset:-10px}
+.sw::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;left:2px;top:2px;box-shadow:0 1px 2px #0005;transition:left .15s}
+.sw:checked{background:#0a7aff}.sw:checked::after{left:19px}
+.vol{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 10px;align-items:center;margin-top:4px}
+.vol input{width:100%;margin:0;height:26px;accent-color:#0a7aff}
+.vol output{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.lev{height:5px;border-radius:3px;background:var(--track);overflow:hidden}
+.lev i{display:block;height:100%;width:0;background:#34a853;transition:width .1s linear}
+.mic:not(.on) .vol{display:none}
+.to{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--pdim)}.to select{font:inherit;font-size:13px;color:var(--pink);background:var(--panel);border:1px solid var(--track);border-radius:7px;min-height:30px;padding:0 6px}
+.killed .mic{opacity:.62}
+.foot{display:flex;justify-content:space-between;color:var(--pdim);padding:2px 4px;font-size:13px}
+.btn{background:var(--row);border-radius:8px;padding:8px 12px;font-weight:600;text-align:center;box-shadow:0 0 0 1px var(--track) inset}
+/* nav */
+nav{display:flex;gap:22px;padding:14px max(5vw,16px);background:#1b1a16;color:#fff;font-weight:600;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:6px 0}nav a:hover{text-decoration:underline}
+/* decisions */
+fieldset{border:0;border-top:2px solid var(--ink);margin:0;padding:18px 0 0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 36px}
+legend{float:left;padding:0}fieldset .q{display:grid;gap:8px;align-content:start}
+.q p{font-size:16px;color:var(--dim)}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:has(:checked){border-color:var(--ink);background:light-dark(#fff3bf,#40380f)}
+.opt:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.opt input{width:19px;height:19px;margin:3px 0 0;accent-color:light-dark(#1b1a16,#ffcb05)}
+.opt b{font-weight:600}.opt span{grid-column:2;font-size:16px;color:var(--dim)}
+.opt em{font-style:normal;font-weight:600;font-size:14px;background:#1b1a16;color:#fff;border-radius:4px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+.icons .opt{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:8px;align-content:start}
+.icons .opt span{grid-column:1}
+.app{border-radius:22.5%;display:block;overflow:hidden}
+.sizes{display:flex;gap:10px;align-items:end;justify-content:center}
+textarea{width:100%;min-height:84px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.go{background:var(--yel);color:#1b1a16;border-radius:14px;padding:20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.go button{min-height:50px;padding:0 22px;border:0;border-radius:10px;background:#1b1a16;color:#fff;font-weight:700;cursor:pointer}
+#out{flex-basis:100%;background:#fff;color:#1b1a16;border-color:#1b1a16;min-height:170px}
+[hidden]{display:none!important}
+/* rest */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.shot{display:grid;gap:12px;grid-template-rows:auto 1fr;align-content:start}.shot .pan{box-shadow:0 0 0 1px var(--line)}
+.shot p{font-size:16px;color:var(--dim)}
+.st{display:grid;gap:8px;align-content:start}
+.st .strip{display:flex}.st .strip span{flex:1;height:64px;display:grid;place-items:center}
+.st .strip span:first-child{background:#f3f1ea;color:#1b1a16;--cut:#f3f1ea;border-radius:10px 0 0 10px}
+.st .strip span:last-child{background:#2a2824;color:#fff;--cut:#2a2824;border-radius:0 10px 10px 0}
+.st .g{width:39px;height:33px}
+.col{border-top:3px solid var(--ink);padding-top:12px;display:grid;gap:8px;align-content:start}
+.path{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,2fr) minmax(0,3fr);gap:10px 0;align-items:stretch;font-weight:600;line-height:1.25}
+.path div{padding:14px 12px;display:grid;align-content:center;gap:3px}.path small{font-weight:400;font-size:14px}
+.path .m{background:var(--ink);color:var(--bg);border-radius:10px 0 0 10px;grid-column:1}
+.path .e{background:var(--bg);grid-column:2;box-shadow:0 0 0 1.5px var(--ink) inset}
+.path .k{background:var(--red);color:#fff;grid-column:3;grid-row:1/4;text-align:center}
+.path .o{background:var(--yel);color:#1b1a16;grid-column:4;grid-row:1/4;border-radius:0 10px 10px 0}
+.lat{display:grid;gap:16px;position:relative}
+.lat .r{display:grid;gap:4px}.lat .h{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.lat .b{display:flex;height:22px;background:var(--soft);position:relative}
+.lat .b i{display:block}.lat .b::after{content:"";position:absolute;left:20%;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.x1{background:var(--ink)}.x2{background:light-dark(#8a8678,#8f8b7d)}.x3{background:var(--yel)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.flow div{background:var(--bg);padding:14px 18px;font-size:16px;line-height:1.35}
+.flow b{display:block;font-size:18px}.flow div:nth-child(5){background:var(--yel);color:#1b1a16}
+.wave{display:grid;gap:8px;align-content:start}
+.task{background:var(--bg);border-radius:10px;padding:12px 14px;border:1.5px solid var(--line);font-size:16px;line-height:1.35}
+.task b{display:block;font-weight:600}.task code{color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left}td,th{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+details{border-top:2px solid var(--ink);padding-top:14px}summary{cursor:pointer;font:700 24px "Barlow Semi Condensed",Barlow,sans-serif;min-height:44px}
+details>div{display:grid;gap:22px;padding-top:12px}
+pre{overflow-x:auto;background:var(--soft);padding:16px;border-radius:10px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:0}
+@media(max-width:980px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr) 340px;gap:24px}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero,.two,fieldset{grid-template-columns:minmax(0,1fr)}.bar .m{display:none}.hero .pan{order:-1}}
+@media(max-width:560px){.four,.icons{grid-template-columns:minmax(0,1fr)}.path{font-size:14px}.path div{padding:10px 7px}.path small{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="desk">
+  <div class="bar"><b class="m">Finder</b><span class="m">File</span><span class="m">Edit</span><span class="m">View</span><span class="sp"></span>
+    <button id="ico" aria-expanded="true" aria-controls="pan" aria-label="Mic Out in the menu bar"></button><i id="dot"></i><span>Mon 28 Dec 21:30</span></div>
+  <div class="wrap"><div class="hero">
+    <div class="txt">
+      <h1>Mic Out</h1>
+      <p>A menu bar app that plays your microphones out loud. Each gets a switch, a volume and an output, the system’s at first. One red button silences them all.</p>
+      <div class="try" role="group" aria-label="Output in the mock-up"><span>Try it with the system output on</span>
+        <button data-out="mac" aria-pressed="true">Mac speakers</button><button data-out="pods" aria-pressed="false">AirPods</button></div>
+      <section class="tldr"><h2>TL;DR</h2><ul>
+        <li><b>It can be built.</b> Next Line already plays one microphone in the speakers. The new part is several at once.</li>
+        <li><b>Six decisions are made,</b> and the build has started.</li>
+        <li><b>Agents do the rest:</b> nine tasks in four waves, on <code>gh board</code>.</li>
+        <li><b>Two things to watch:</b> howling near the speakers, and the delay over Bluetooth.</li></ul></section>
+    </div>
+    <div class="pan" id="pan"></div>
+  </div></div>
+</header>
+<nav aria-label="Sections"><a href="#decisions">Decisions</a><a href="#look">Look</a><a href="#icons">Icons</a><a href="#features">Features</a><a href="#sound">Sound</a><a href="#build">Build plan</a><a href="#impacts">Impacts</a><a href="#code">Code</a></nav>
+
+<section class="band" id="decisions"><div class="in">
+  <div><h2>Six decisions, all made</h2><p class="lead">Approved on 28 December 2026 with every recommendation, plus an output for each microphone.</p></div>
+  <form id="f" class="in" style="width:100%"></form>
+  <div><h3>What I’ll assume unless you say otherwise</h3>
+  <ul><li><b>Name and repo:</b> Mic Out, in a private <code>Satwa/mic-out</code>.</li>
+  <li><b>System:</b> macOS 26 or later, in English and French, like Next Line.</li>
+  <li><b>New microphones:</b> listed as soon as they’re plugged in, always off at first.</li>
+  <li><b>Volume:</b> only what Mic Out plays. The input level other apps get never moves.</li>
+  <li><b>Shortcut:</b> <code>⌃⌥⌘M</code> for the kill switch, and you can change it. Opening at login is off.</li></ul></div>
+  <label for="more"><b>Anything else</b><textarea id="more" placeholder="A missing feature, another name, another shortcut"></textarea></label>
+  <div class="go"><div><h3 id="sum"></h3><p>Changed your mind? Copy your answers into the chat.</p></div><button id="copy" type="button">Copy my answers</button>
+  <textarea id="out" readonly hidden aria-label="Your answers"></textarea></div>
+</div></section>
+
+<section class="band soft" id="look"><div class="in">
+  <div><h2>Everything happens in one panel</h2><p class="lead">The panel at the top of this page works, with made-up microphones and levels. These are its other moments.</p></div>
+  <div class="four" id="shots"></div>
+  <div class="three">
+    <div class="col"><h3>Click the icon</h3><p>Opens the panel. It closes when you click elsewhere.</p></div>
+    <div class="col"><h3>Option-click the icon</h3><p>Kill switch, without opening anything. Do it again to bring the same microphones back.</p></div>
+    <div class="col"><h3>Press the shortcut</h3><p>Kill switch from any app, even in full screen.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="icons"><div class="in">
+  <div><h2>The menu bar icon says it by shape</h2><p class="lead">One colour, like every macOS menu bar icon, so each state has its own drawing. The orange dot beside it comes from macOS, whenever a microphone is open.</p></div>
+  <div class="four" id="states"></div>
+  <div><h3>The app icon</h3><p>I recommend the stop button: it shows what sets the app apart, and it holds up at 16 pixels. The three options are in <a href="#decisions">the decisions</a>. There’s no Dock icon, so you’ll see it in Finder, in the settings and when macOS asks for the microphone.</p></div>
+</div></section>
+
+<section class="band soft" id="features"><div class="in">
+  <h2>Small on purpose</h2>
+  <div class="three">
+    <div class="col"><h3>In version 1</h3><ul><li>Every input macOS knows: built in, USB, Bluetooth, iPhone, virtual</li><li>A switch and a volume for each, up to four times its own level</li><li>A level meter for those that are on</li><li>The kill switch: button, Option-click, shortcut</li><li>An output for each. It starts on the system’s, and follows it when you change it</li><li>Remembers each microphone, even in another USB port</li><li>Warns about howling, delay and lower Bluetooth quality</li><li>Opens at login, if you want</li></ul></div>
+    <div class="col"><h3>Later, if you miss it</h3><ul><li>Hold a key to talk</li><li>Noise reduction</li><li>Detecting a howl and cutting it</li><li>Actions in the Shortcuts app</li></ul></div>
+    <div class="col"><h3>Not this app</h3><ul><li>Recording, or sending sound anywhere</li><li>Acting as a microphone for other apps, which takes a system driver</li><li>Changing the default input or output of the Mac</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="sound"><div class="in">
+  <div><h2>One path per microphone</h2><p class="lead">Turning one on or off never cuts another. macOS mixes those that share an output.</p></div>
+  <div class="path">
+    <div class="m">USB mic</div><div class="e">Volume<small>fade, limiter</small></div>
+    <div class="m">Mac mic</div><div class="e">Volume<small>fade, limiter</small></div>
+    <div class="m">AirPods mic</div><div class="e">Volume<small>fade, limiter</small></div>
+    <div class="k">Kill switch</div><div class="o">System output<small>or the one you pick for that microphone</small></div>
+  </div>
+  <p>The kill switch fades everything out in 10 ms, then closes the microphones, so the orange dot goes away too. Sound already on its way to the speakers still finishes: that’s about 160 ms with AirPods.</p>
+  <div class="two">
+    <div class="col"><h3>Bluetooth output is where the delay goes</h3><div class="lat" id="lat"></div></div>
+    <div class="col"><h3>How to read it</h3>
+      <p>Time from your mouth to the output. <b>Black</b> is the microphone, <b>grey</b> is Mic Out, <b>yellow</b> is the output. The red line is 40 ms, where Next Line starts to warn about an echo.</p>
+      <p>Mic Out adds about 3 ms. The rest belongs to the devices, and no app can remove it.</p>
+      <p class="note">Computed from what the devices on this Mac declare on 28 December 2026, not measured. The USB microphone’s figure comes from Next Line. Keeping two devices’ clocks together may add a little.</p></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="build"><div class="in">
+  <div><h2>How agents will build it</h2><p class="lead">The method of Next Line, with the board you’ve since turned into <code>gh board</code>.</p></div>
+  <div class="flow"><div><b>Backlog</b>The coordinator writes the goal, the limits and the paths each task may change</div><div><b>Ready</b>Nothing blocks it. An agent claims it, and the board refuses overlaps</div><div><b>In progress</b>One agent, one branch, one worktree</div><div><b>In review</b>Checks pass, then another agent than the author reviews</div><div><b>Done</b>The coordinator merges. You don’t have to</div></div>
+  <div class="four" id="waves"></div>
+  <div class="two">
+    <div class="col"><h3>You’re only called for</h3><ul><li>Money, accounts, certificates</li><li>A change of scope, or of what happens to your voice</li><li>macOS asking for the microphone: only you can click Allow</li><li>Listening at the end, if you choose to</li></ul></div>
+    <div class="col"><h3>What changes from Next Line</h3><ul><li><b>Contract changes</b> no longer wait for you: the coordinator approves them. The board flags them for a person by default, so the project’s rules will say so.</li><li><b><code>gh board</code></b> replaces the copied <code>board.mjs</code>.</li><li><b>Checks</b> still run on this Mac, not on GitHub, whose Mac runners cost ten times more on a private repo.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="impacts"><div class="in">
+  <h2>Impacts and key focuses</h2>
+  <table class="stack"><thead><tr><th>Focus</th><th>What can happen</th><th>What we do</th></tr></thead><tbody>
+  <tr><td><b>Howling</b></td><td>A microphone hears its own sound in the speakers and it gets louder and louder.</td><td>Half-second fade in, a limiter, a warning, and the kill switch. Tested at low volume first.</td></tr>
+  <tr><td><b>Several at once</b></td><td>Next Line only ever played one. Two loud voices together could also crackle.</td><td>The sound task ends with a check on two real microphones, before anything is built on top. Plan B: one shared path, with a short cut at each change.</td></tr>
+  <tr><td><b>Pops after minutes</b></td><td>Two devices’ clocks slip apart. Next Line had this bug.</td><td>We reuse its fix, and leave it running for 30 minutes before the release.</td></tr>
+  <tr><td><b>Bluetooth quality</b></td><td>Opening a headset’s microphone usually drops its sound to call quality, music included.</td><td>The panel says so when you turn it on. Off by default.</td></tr>
+  <tr><td><b>Privacy</b></td><td>A microphone left on without you knowing.</td><td>The icon shows it, the kill switch closes them, nothing is recorded, and the app has no network code.</td></tr>
+  <tr><td><b>Your Mac</b></td><td>A microphone may change its sample rate while it’s on.</td><td>We check that calls and recordings carry on beside it. Default devices are never touched.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band" id="code" style="padding-top:0"><div class="in"><details><summary>Technical deep dive</summary><div>
+  <div><h3>What we reuse from Next Line</h3></div>
+  <table class="stack"><thead><tr><th>From</th><th>Gives</th><th>Change</th></tr></thead><tbody>
+  <tr><td><code>Mic/Monitor/VoiceRoute</code></td><td>A private aggregate device joining a microphone and the output, 64-frame blocks, drift correction</td><td>One per microphone. Ours must be left out of the list of inputs</td></tr>
+  <tr><td><code>Mic/Monitor/VoiceEngine</code></td><td>Real-time gain, fades and soft limiter, without locks or allocation</td><td>Publishes a peak level for the meter</td></tr>
+  <tr><td><code>Mic/Monitor/MonitorHardware</code></td><td>Follows the default output, unplugging and sample rates. <code>PropertyWatch</code> doesn’t leak listeners</td><td>Also watches the list of devices</td></tr>
+  <tr><td><code>Mic/Monitor/VoiceTiming</code></td><td>Counts gaps, late blocks and overloads in the log</td><td>None</td></tr>
+  <tr><td><code>App/Game/Microphones</code></td><td>Tells twins apart, and recognises one in another USB port</td><td>Only that logic, without the game</td></tr>
+  <tr><td><code>scripts</code>, <code>Support</code></td><td>Check, bundle, signing, Icon Composer format</td><td>Names, and <code>LSUIElement</code> for no Dock icon</td></tr></tbody></table>
+  <div class="two"><div class="col"><h3>Choices</h3><ul>
+    <li>Swift 6 strict concurrency, SwiftUI, one Swift package.</li>
+    <li><code>NSStatusItem</code> hosting SwiftUI, because <code>MenuBarExtra</code> can’t tell an Option-click.</li>
+    <li><code>KeyboardShortcuts</code> 3.1.0 for the shortcut and its recorder: the only dependency.</li>
+    <li><code>SMAppService</code> to open at login.</li>
+    <li>Gain is <code>4 × v²</code>: the middle of the slider is the microphone’s own level.</li>
+    <li>“System output” is macOS’s default output, not the one for alerts. They differ on this Mac right now.</li>
+    <li>A chosen output that’s unplugged leaves its microphone silent until it’s back. Falling back to the speakers could surprise everyone.</li>
+    <li>Virtual inputs can carry the Mac’s own sound and loop. They’re listed with the same howling warning.</li>
+    <li>In Next Line, a block took 1.6 µs of the 1,450 available.</li></ul></div>
+  <div class="col"><h3>Tests</h3><ul>
+    <li><b>Rules:</b> who plays, given the switches, what’s plugged in and the kill switch. Pure code in <code>Core</code>.</li>
+    <li><b>Sound:</b> gain, fades, limiter and silence, on samples in memory.</li>
+    <li><b>Devices:</b> plug, unplug, new output and failures, on fake hardware.</li>
+    <li><b>Screens:</b> pictures of every state, in both languages, light and dark.</li>
+    <li><b>Never in tests:</b> a real microphone.</li></ul></div></div>
+  <h3>Sketch of the contract</h3>
+<pre>public struct Mixer: Equatable, Sendable {
+  public var channels: [Channel]   // microphone, isOn, volume, output (nil follows the system)
+  public var isKilled: Bool
+  /// The only rule for what is heard.
+  public var playing: [Channel] {
+    isKilled ? [] : channels.filter { $0.isOn &amp;&amp; $0.isConnected }
+  }
+}
+
+public protocol MicrophoneList: Sendable {
+  var changes: AsyncStream&lt;[Microphone]&gt; { get }
+}
+
+public protocol MicrophonePlayer: Sendable {
+  func play(_ channels: [Channel]) async        // opens, closes and sets volumes to match
+  var levels: AsyncStream&lt;[Microphone.ID: Float]&gt; { get }
+}</pre>
+  </div></details></div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+// Menu bar icon, one drawing per state
+const mic='<rect x="5" y="1.500" width="6" height="9.500" rx="3" F/><path d="M2.700 8.500v.4a5.300 5.300 0 0 0 10.600 0v-.4M8 14.300v2.600M5.200 16.900h5.600" fill="none"/>';
+const glyph=(k)=>`<svg class="g" viewBox="0 0 22 18.500" aria-hidden="true" stroke="currentColor" stroke-width="1.500" stroke-linecap="round">${mic.replace('F',k==='live'||k==='killed'?'fill="currentColor"':'fill="none"')}${
+ {live:'<path d="M15.700 4.200a4.600 4.600 0 0 1 0 5M18.300 2a8 8 0 0 1 0 9.400" fill="none"/>',
+  killed:'<path d="M1.500 2.500 15 16.500" stroke="var(--cut)" stroke-width="4.500"/><path d="M1.500 2 15.500 16.500"/>',
+  wrong:'<path d="M18 3v5.500M18 12v.1" stroke-width="2"/>',idle:''}[k]}</svg>`;
+// App icons
+const art={
+ stop:'<rect width="100" height="100" fill="#ffcb05"/><path d="M22 78 78 22 122 66 66 122Z" fill="#e3ae00"/><circle cx="50" cy="50" r="40" fill="#1b1a16"/><circle cx="50" cy="50" r="33" fill="#b81f14"/><circle cx="49" cy="47.500" r="31" fill="#e5382b"/><path d="M24 40a27 27 0 0 1 30-18" stroke="#ff8f84" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"><rect x="42.500" y="27" width="13" height="23" rx="6.500" fill="#fff" stroke="none"/><path d="M36 44a13 13 0 0 0 26 0M49 57v7M42 64.500h14"/></g>',
+ out:'<rect width="100" height="100" fill="#d9291c"/><path d="M0 70 100 100H0Z" fill="#b81f14"/><g transform="rotate(-32 40 60)"><path d="M29 54h26l-5 62H34Z" fill="#1b1a16"/><path d="M42 54h13l-5 62h-8Z" fill="#35332b"/><rect x="24" y="46" width="36" height="9" rx="3" fill="#ffcb05"/><circle cx="42" cy="29" r="21" fill="#fff"/><path d="M42 8a21 21 0 0 1 0 42Z" fill="#dedbd0"/><path d="M23 22h38M21 30h42M25 39h34" stroke="#1b1a16" stroke-width="2" opacity=".45"/></g><g fill="none" stroke="#ffcb05" stroke-width="6" stroke-linecap="round"><path d="M58 22a26 26 0 0 1 11 24"/><path d="M70 11a42 42 0 0 1 14 38"/></g>',
+ fader:'<rect width="100" height="100" fill="#f3f1ea"/><g stroke="#1b1a16" stroke-width="5" stroke-linecap="round"><path d="M24 16v68M50 16v68M76 16v68"/></g><g><rect x="14" y="56" width="20" height="16" rx="4" fill="#1b1a16"/><rect x="66" y="44" width="20" height="16" rx="4" fill="#1b1a16"/><rect x="37" y="17" width="26" height="42" rx="13" fill="#b81f14"/><rect x="37" y="17" width="26" height="38" rx="13" fill="#e5382b"/><path d="M42 30h16M42 38h16" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/></g>'};
+const app=(k,s)=>`<svg class="app" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">${art[k]}</svg>`;
+
+// Working panel
+const mics=[{id:'usb',n:'USB handheld',k:'USB',on:1,v:50,l:.62},{id:'mac',n:'MacBook Pro Microphone',k:'Built in',on:0,v:40,l:.4},{id:'pods',n:'AirPods Pro',k:'Bluetooth',on:0,v:50,l:.5},{id:'ip',n:'iPhone',k:'Nearby',on:0,v:50,l:.45}];
+let killed=false,out='mac';
+const warn={mac:{mac:'May howl: it hears the speakers'},pods:{usb:'About 166 ms late in these AirPods',mac:'About 194 ms late in these AirPods',pods:'Lowers the sound quality of the AirPods'}};
+const pct=v=>Math.round(4*(v/100)**2*100)+'%';
+$('#pan').innerHTML=`<div class="top"><span>Mic Out</span><span id="where"></span></div><button class="kill" id="kill"></button>`+
+ mics.map(m=>`<div class="mic" id="m-${m.id}"><b>${m.n}</b><span class="s"></span><input class="sw" type="checkbox" role="switch" id="sw-${m.id}" aria-label="${m.n}"><div class="vol"><input type="range" id="v-${m.id}" min="0" max="100" value="${m.v}" aria-label="Volume of ${m.n}"><output></output><div class="lev"><i></i></div><label class="to">Plays in <select id="o-${m.id}"><option value="sys">System output</option><option value="mac">MacBook Pro Speakers</option><option value="pods">AirPods Pro</option></select></label></div></div>`).join('')+
+ '<div class="foot"><span>Settings…</span><span>Quit</span></div>';
+const paint=()=>{
+ const live=mics.some(m=>m.on)&&!killed;
+ $('#where').textContent='System output: '+(out==='mac'?'Mac speakers':'AirPods Pro');
+ $('#pan').classList.toggle('killed',killed);
+ $('#kill').classList.toggle('is',killed);
+ $('#kill').innerHTML=killed?'All muted. Bring them back':'Mute all <small>⌃⌥⌘M</small>';
+ $('#ico').innerHTML=glyph(killed?'killed':live?'live':'idle');
+ $('#dot').classList.toggle('off',!live);
+ for(const m of mics){const r=$('#m-'+m.id),w=m.on&&warn[m.o&&m.o!=='sys'?m.o:out][m.id],s=r.querySelector('.s');
+  r.classList.toggle('on',!!m.on);r.querySelector('.sw').checked=!!m.on;
+  s.textContent=m.on&&killed?'Muted':w||m.k;s.classList.toggle('w',!!w&&!killed);
+  r.querySelector('output').textContent=pct(m.v);}
+ all('[data-out]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.out===out));
+};
+const meters=()=>{for(const m of mics)$('#m-'+m.id+' .lev i').style.width=m.on&&!killed?Math.min(100,m.l*(.45+Math.random()*.55)*4*(m.v/100)**2*100)+'%':'0'};
+$('#kill').onclick=()=>{killed=!killed;paint();meters()};
+$('#ico').onclick=e=>{if(e.altKey){killed=!killed;paint();meters();return}
+ const h=$('#pan').hidden=!$('#pan').hidden;$('#ico').setAttribute('aria-expanded',!h)};
+for(const m of mics){$('#o-'+m.id).onchange=e=>{m.o=e.target.value;paint()};$('#sw-'+m.id).onchange=e=>{m.on=e.target.checked;paint();meters()};$('#v-'+m.id).oninput=e=>{m.v=+e.target.value;paint();meters()}}
+all('[data-out]').forEach(b=>b.onclick=()=>{out=b.dataset.out;paint()});
+paint();meters();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(meters,130);
+
+// Other moments of the panel
+const row=(n,s,o={})=>`<div class="mic"><b>${n}</b><span class="s ${o.w?'w':''}">${s}</span><input class="sw" type="checkbox" ${o.on?'checked':''} disabled aria-label="${n}, example"></div>`;
+const top=t=>`<div class="top"><span>${t}</span></div>`;
+$('#shots').innerHTML=[
+ ['First time',top('Mic Out')+'<div class="mic" style="grid-template-columns:minmax(0,1fr)"><b>Mic Out needs your microphones</b><span class="s">It plays them on this Mac. Nothing is recorded.</span></div><div class="btn">Continue</div>','One explanation, then macOS asks. If you refuse, the panel links to the right page of System Settings.'],
+ ['Too close',top('Mic Out')+row('MacBook Pro Microphone','May howl: it hears the speakers',{w:1,on:1})+'<div class="btn">Turn it off</div>','The warning stays in the row for as long as it’s true. Plug in headphones and it goes away.'],
+ ['Unplugged',top('Mic Out')+row('USB handheld','Unplugged. Comes back on when you plug it in',{on:1})+row('MacBook Pro Microphone','Built in'),'It keeps its place while the app is open, with its volume and its switch.'],
+ ['Settings',top('Settings')+row('Open at login','Off at first')+'<div class="mic"><b>Kill switch</b><span class="btn">⌃⌥⌘M</span></div><div class="mic"><b>Version</b><span>1.0.0</span></div>','A small window with three lines. The rest lives in the panel.']
+].map(([t,h,p])=>`<div class="shot"><h3>${t}</h3><div><div class="pan">${h}</div><p style="margin-top:12px">${p}</p></div></div>`).join('');
+
+$('#states').innerHTML=[['idle','Nothing on','An empty microphone.'],['live','Live','Full, with sound coming out.'],['killed','All muted','Full and crossed out: they’ll come back.'],['wrong','Needs you','No permission, or a microphone that won’t open.']]
+ .map(([k,t,p])=>`<div class="st"><div class="strip"><span>${glyph(k)}</span><span>${glyph(k)}</span></div><h3>${t}</h3><p>${p}</p></div>`).join('');
+
+$('#lat').innerHTML=[['USB mic to Mac speakers',3.1,2.9,16.8],['AirPods mic to Mac speakers',10,2.9,16.8],['Mac mic to Mac speakers',31.2,2.9,16.8],['USB mic to AirPods',3.1,2.7,160],['Mac mic to AirPods',31.2,2.7,160]]
+ .map(([n,a,b,c])=>`<div class="r"><div class="h"><span>${n}</span><span>${Math.round(a+b+c)} ms</span></div><div class="b"><i class="x1" style="width:${a/2}%"></i><i class="x2" style="width:${b/2}%"></i><i class="x3" style="width:${c/2}%"></i></div></div>`).join('');
+
+$('#waves').innerHTML=[
+ ['First, alone',[['Foundations and contract','Package.swift, scripts/, Sources/Core, Sources/Fakes']]],
+ ['Then, side by side',[['Find the microphones','Sources/Audio/Devices'],['Play several at once','Sources/Audio/Route'],['Panel and settings, on fake data','Sources/Screens'],['App and menu bar icons','Sources/Icons, Support/AppIcon.icon'],['Remember each microphone','Sources/Memory']]],
+ ['Then, wired',[['Menu bar, kill switch, shortcut, login','Sources/App']]],
+ ['Last, for real',[['Real microphones, 30 minutes','docs/checks'],['README and version 1.0.0','README.md, CHANGELOG.md']]]
+].map(([t,l])=>`<div class="wave"><h3>${t}</h3>${l.map(([n,p])=>`<div class="task"><b>${n}</b><code>${p}</code></div>`).join('')}</div>`).join('');
+
+// Decisions: the first option is the recommended one
+const qs=[
+ ['kill','What does the kill switch silence?','With the first option, a call in another app still hears you.',[['Only what Mic Out plays','Can’t leave your Mac with a dead microphone.'],['Every microphone, in every app','Mutes the devices themselves, calls included. Both microphones connected now offer it; others may not. After a crash they could stay muted until Mic Out reopens.']]],
+ ['near','Can the Mac’s own microphone play in its own speakers?','They’re so close that it can howl. Next Line forbids it.',[['Yes, with a warning','You asked for every input, and it’s fine at low volume.'],['No, only with headphones or other speakers','Safest. Its switch is greyed out otherwise.']]],
+ ['start','What plays when the app opens?','It matters most if it opens at login.',[['Nothing: it starts with all muted','Your switches are remembered. One click brings them back.'],['Whatever was on when it closed','No click, but a microphone can be live before you think of it.']]],
+ ['who','Who is it for?','This Mac has a development certificate only.',[['You, on this Mac','No account or cost. We can open it up later without redoing the app.'],['Friends, with a signed DMG','Needs a Developer ID certificate, from a paid Apple Developer account. Adds a release task.'],['The Mac App Store','Needs the sandbox. We’d first have to prove the sound path works inside it.']]],
+ ['test','Who tests with real microphones?','Agents never opened one in Next Line without the coordinator.',[['The coordinator, then you listen once','It checks logs and levels at low volume, one check at a time. You judge the sound at the end.'],['Only you, from a checklist','No agent opens a microphone. Bugs in the sound show up later.'],['Only the coordinator','You’re never called, but nobody listens before the release.']]],
+ ['icon','Which app icon?','',[['Stop button','The kill switch, with a microphone on it.','stop'],['Out loud','A microphone, and the sound coming out.','out'],['Fader','A mixing desk whose middle fader is a microphone.','fader']]]
+];
+$('#f').innerHTML=qs.map(([id,q,why,os])=>`<fieldset role="radiogroup" aria-labelledby="q-${id}"><div class="q"><h3 id="q-${id}">${q}</h3>${why?`<p>${why}</p>`:''}</div><div class="opts ${id==='icon'?'icons':''}">${os.map(([t,d,k],i)=>`<label class="opt">${k?`${app(k,112)}<div class="sizes">${app(k,48)}${app(k,32)}${app(k,16)}</div>`:''}<input type="radio" name="${id}" id="${id}-${i}" value="${i}" ${i?'':'checked'}><b>${t}${i?'':' <em>Recommended</em>'}</b><span>${d}</span></label>`).join('')}</div></fieldset>`).join('');
+const KEY='mic-out-decisions';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const [id] of qs){const e=document.getElementById(id+'-'+s[id]);if(e)e.checked=true}if(s.more)$('#more').value=s.more}catch{}
+const pick=id=>+$(`input[name=${id}]:checked`).value;
+const text=()=>'My decisions for Mic Out:\n'+qs.map(([id,q,,os])=>`- ${q} ${os[pick(id)][0]}${pick(id)?'':' (recommended)'}`).join('\n')+($('#more').value.trim()?`\n- Anything else: ${$('#more').value.trim()}`:'');
+const sync=()=>{const n=qs.filter(([id])=>pick(id)).length;$('#sum').textContent=n?`${n} of 6 differ${n===1?'s':''} from my recommendation`:'All six follow my recommendation';if(!$('#out').hidden)$('#out').value=text();
+ try{localStorage.setItem(KEY,JSON.stringify({...Object.fromEntries(qs.map(([id])=>[id,pick(id)])),more:$('#more').value}))}catch{}};
+$('#f').onsubmit=e=>e.preventDefault();$('#f').onchange=sync;$('#more').oninput=sync;sync();
+$('#copy').onclick=async()=>{$('#out').hidden=false;$('#out').value=text();
+ try{await navigator.clipboard.writeText(text());$('#copy').textContent='Copied. Paste it in the chat'}catch{$('#out').select();$('#copy').textContent='Select the text below and copy it'}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: Task
+description: A framed piece of work one agent can claim
+title: '[task] '
+body:
+  - type: textarea
+    attributes: { label: Goal, description: What is true when this is done. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Out of scope, description: What a reader might expect here but this task leaves alone. }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Touches
+      description: One path glob per line (`*`, `?`, `**`). The task may only change these paths; the board uses them to find conflicts.
+      placeholder: src/feature/**
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Acceptance
+      description: How we know it works. Checks an agent can run, and what only a person can check.
+    validations: { required: true }

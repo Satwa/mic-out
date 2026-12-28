@@ -1,0 +1,15 @@
+{
+  "preset": "light",
+  "decider": "Satwa",
+  "merge": "coordinator",
+  "areas": [
+    "core",
+    "audio",
+    "screens",
+    "icons",
+    "memory",
+    "app",
+    "docs"
+  ],
+  "humanPaths": {}
+}
