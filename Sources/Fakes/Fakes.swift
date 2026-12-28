@@ -49,7 +49,8 @@ public final class FakePlayer: MicrophonePlayer {
   /// Everything asked so far, oldest first.
   public var played: [[Playback]] { requests.withLock { $0 } }
 
-  public func play(_ wanted: [Playback]) async { requests.withLock { $0.append(wanted) } }
+  public func play(_ wanted: [Playback]) { requests.withLock { $0.append(wanted) } }
+  public func settle() async {}
   public func report(_ states: [Microphone.ID: PlaybackState]) { reportStates.yield(states) }
   public func report(_ levels: [Microphone.ID: Float]) { reportLevels.yield(levels) }
 }
