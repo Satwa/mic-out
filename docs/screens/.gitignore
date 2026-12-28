@@ -1,0 +1,4 @@
+# The tests draw every state in each of these. Only a few are kept, added with `git add -f`.
+en-dark/
+fr-light/
+fr-dark/
