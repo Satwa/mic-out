@@ -10,7 +10,7 @@ struct DeviceKindsTests {
     let hardware = FakeDeviceHardware(
       [.macMicrophone, .macSpeakers, .headset], defaultOutput: "headset")
     #expect(
-      try Devices(hardware)
+      try Devices.read(hardware).devices
         == Devices(
           microphones: [
             Microphone(id: "mac-mic", name: "Mac Microphone", kind: .builtIn),
@@ -30,11 +30,15 @@ struct DeviceKindsTests {
     dead.isAlive = false
     ours.uid = PrivateDevice.newUID()
     (mute.hasInput, mute.hasOutput) = (false, false)
-    #expect(try Devices(FakeDeviceHardware([hidden, dead, ours, mute])) == Devices())
+    let read = try Devices.read(FakeDeviceHardware([hidden, dead, ours, mute]))
+    #expect(read.devices == Devices())
+    #expect(read.isComplete)
   }
 
   @Test func skipsOnlyTheDeviceThatCannotBeRead() throws {
-    let devices = try Devices(FakeDeviceHardware([.macMicrophone, nil, .macSpeakers]))
+    let hardware = FakeDeviceHardware([.macMicrophone, nil, .macSpeakers])
+    let (devices, isComplete) = try Devices.read(hardware)
+    #expect(!isComplete)
     #expect(devices.microphones.map(\.id) == ["mac-mic"])
     #expect(devices.outputs.map(\.id) == ["mac-speakers"])
   }
