@@ -32,6 +32,9 @@ public actor RoutePlayer: MicrophonePlayer {
 
   /// The longest wait for a route that keeps being lost.
   private static let longestDelay = Duration.seconds(30)
+  /// How many times in a row a route is opened again at once. Turning a Bluetooth microphone on or off changes the
+  /// sample rate of its output, and the others that play there have to follow: this is on, off, on and off again.
+  static let quickReopenings = 4
   /// A route that stays open this long is steady: losing it later has nothing to do with opening it.
   private static let steadyDelay = Duration.seconds(10)
 
@@ -148,12 +151,12 @@ public actor RoutePlayer: MicrophonePlayer {
       let next = start(
         Playback(microphone: ends.microphone, output: ends.output, gain: gain))
       voices[ends.microphone]?.losses = voice.losses + 1
-      if voice.losses == 0 {
-        // Opening a Bluetooth microphone changes the sample rate of its output, once: no need to wait for that.
+      if voice.losses < Self.quickReopenings {
         next.open()
       } else {
-        // But opening may be what loses it each time, and that must not go on in a loop.
-        let delay = min(retryDelay * (1 << min(voice.losses - 1, 16)), Self.longestDelay)
+        // Opening may be what loses it each time, and that must not go on in a loop.
+        let delay = min(
+          retryDelay * (1 << min(voice.losses - Self.quickReopenings, 16)), Self.longestDelay)
         RouteLog.route.error(
           """
           \(ends.microphone, privacy: .public) keeps being lost on \(ends.output, privacy: .public), \

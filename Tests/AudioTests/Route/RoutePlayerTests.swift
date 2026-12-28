@@ -261,21 +261,42 @@ import Testing
     await hardware.finishWork(of: microphone)
   }
 
+  /// Loses the route as often as it can be opened again at once.
+  private func loseQuickly(_ microphone: Microphone.ID) async throws {
+    for _ in 0..<RoutePlayer.quickReopenings {
+      let opened = hardware.opened.count
+      hardware.lose(microphone)
+      try await wait { hardware.opened.count == opened + 1 }
+      await wait(for: [microphone: playing])
+    }
+  }
+
+  /// Two rounds of on and off, and each of them changes the sample rate of the output.
+  @Test func anotherMicrophoneCanBeSwitchedOnAndOffTwice() async throws {
+    player.play([playback("a")])
+    await wait(for: ["a": playing])
+    for changes in 1...4 {
+      hardware.lose("a")
+      try await wait { hardware.opened.count == changes + 1 }
+      await wait(for: ["a": playing])
+    }
+    #expect(hardware.openCount == 1)
+  }
+
   @Test func oneThatKeepsBeingLostWaitsLongerEachTime() async throws {
     player.play([playback("a", gain: 2)])
     await wait(for: ["a": playing])
-    hardware.lose("a")
-    try await wait { hardware.opened.count == 2 }
-    await wait(for: ["a": playing])
+    try await loseQuickly("a")
+    let steady = hardware.opened.count
     for (index, seconds) in [1, 2, 4, 8, 16, 30, 30].enumerated() {
       try await loseAgain("a", wait: .seconds(seconds))
       clock.advance(by: .seconds(seconds) - .milliseconds(1))
       #expect(clock.waits == [.milliseconds(1)])
-      #expect(hardware.opened.count == index + 2)
+      #expect(hardware.opened.count == steady + index)
       #expect(hardware.openCount == 0)
       clock.advance(by: .milliseconds(1))
       await wait(for: ["a": playing])
-      #expect(hardware.opened.count == index + 3)
+      #expect(hardware.opened.count == steady + index + 1)
     }
     #expect(hardware.controls(of: "a")?.gain == 2)
     #expect(hardware.closedLoud.isEmpty)
@@ -284,9 +305,7 @@ import Testing
   @Test func oneThatStayedOpenStartsAfresh() async throws {
     player.play([playback("a")])
     await wait(for: ["a": playing])
-    hardware.lose("a")
-    try await wait { hardware.opened.count == 2 }
-    await wait(for: ["a": playing])
+    try await loseQuickly("a")
     try await loseAgain("a", wait: .seconds(1))
     clock.advance(by: .seconds(1))
     await wait(for: ["a": playing])
@@ -295,23 +314,20 @@ import Testing
     while await player.voices["a"]?.losses != 0 { try await Task.sleep(for: .milliseconds(1)) }
 
     // At once again, then with the shortest wait.
-    hardware.lose("a")
-    try await wait { hardware.opened.count == 4 }
-    await wait(for: ["a": playing])
+    try await loseQuickly("a")
     try await loseAgain("a", wait: .seconds(1))
   }
 
   @Test func turningOffEndsTheWaitOfALostOne() async throws {
     player.play([playback("a")])
     await wait(for: ["a": playing])
-    hardware.lose("a")
-    try await wait { hardware.opened.count == 2 }
-    await wait(for: ["a": playing])
+    try await loseQuickly("a")
     try await loseAgain("a", wait: .seconds(1))
+    let opened = hardware.opened.count
     player.play([])
     await player.settle()
     #expect(clock.waits.isEmpty)
-    #expect(hardware.opened.count == 2)
+    #expect(hardware.opened.count == opened)
     #expect(hardware.openCount == 0)
   }
 
