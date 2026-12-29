@@ -1,11 +1,8 @@
 <p align="center">
-  <img src="docs/icons/app-icon.png" width="420" alt="The Mic Out icon, a red stop button, at every size.">
+  <img src="docs/readme/cover.png" width="100%" alt="Mic Out. Your microphones, out loud. A red button, and two panels: one live, one all muted.">
 </p>
 
-# Mic Out
-
-**Your microphones, out loud.** Mic Out lives in the menu bar of your Mac and plays the microphones you choose, live.
-One red button silences them all.
+Mic Out lives in the menu bar of your Mac and plays the microphones you choose, live. One red button silences them all.
 
 <table>
   <tr>
